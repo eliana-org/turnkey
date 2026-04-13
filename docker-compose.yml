@@ -1,0 +1,17 @@
+services:
+  turnkey:
+    build: .
+    container_name: turnkey
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./turnkey.yaml:/app/turnkey.yaml:ro
+      - ./credentials:/app/credentials:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./workspaces:/app/workspaces
+    ports:
+      # Webhook ports (uncomment as needed)
+      # - "7751:7751"  # Offer intake webhook
+      # - "7753:7753"  # Pipeline webhook
+      []

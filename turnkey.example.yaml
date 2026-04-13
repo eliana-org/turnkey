@@ -1,0 +1,149 @@
+# ============================================================================
+# Turnkey Configuration
+# ============================================================================
+# Copy this file to turnkey.yaml and fill in your credentials.
+# Supports ${ENV_VAR} interpolation for secrets.
+# ============================================================================
+
+# -- LLM Provider -----------------------------------------------------------
+# Turnkey is provider-agnostic. Use any OpenAI-compatible API.
+llm:
+  provider: openai                     # openai, anthropic, google, openrouter, ollama
+  model: gpt-4o                        # Any model your provider supports
+  api_key: ${OPENAI_API_KEY}           # Or set the env var
+  # base_url: http://localhost:11434/v1  # Uncomment for Ollama or custom endpoints
+  # fallbacks:
+  #   - provider: anthropic
+  #     model: claude-sonnet-4-6
+  #     api_key: ${ANTHROPIC_API_KEY}
+  max_tokens: 4096
+  temperature: 0.7
+
+# -- Chat Platform -----------------------------------------------------------
+chat:
+  platform: discord                    # discord, slack (slack is stub — PRs welcome)
+  token: ${DISCORD_BOT_TOKEN}
+  guild_id: "your-guild-id"
+  channels:
+    general: "your-general-channel-id"
+    deals: "your-deals-channel-id"
+    alerts: "your-alerts-channel-id"
+
+# -- Adapters ----------------------------------------------------------------
+# Each adapter maps to a base class. Swap providers by changing the provider key.
+adapters:
+
+  # CRM — Lead management, pipeline stages, tasks, notes
+  crm:
+    provider: lofty                    # lofty, followupboss, kvcore, sierra
+    api_key: ${LOFTY_API_KEY}
+    # session_path: ./credentials/lofty_session.json  # For legacy auth
+    # signature_secret: ""             # For legacy auth
+    # user_id: ""
+    stage_map:
+      New: -3
+      Attempting Contact: 654093
+      Nurturing/Cold: 654094
+      Warm: 654095
+      Hot: 654096
+      Appointment Set: 654097
+      Listing: 659228
+      Showing: 654098
+      Pending: 654099
+      Closed: 654100
+
+  # Pipeline — Deal/transaction management board
+  pipeline:
+    provider: monday                   # monday, notion, asana
+    api_token: ${MONDAY_API_TOKEN}
+    boards:
+      deals: "your-deals-board-id"
+      offers: "your-offers-board-id"
+      clients: "your-clients-board-id"
+      vendors: "your-vendors-board-id"
+      tasks: "your-tasks-board-id"
+    templates:
+      buyer: "your-buyer-template-id"
+      seller: "your-seller-template-id"
+      rental: "your-rental-template-id"
+    users:
+      primary: "your-user-id"
+
+  # Email — Draft-only by default (safety first)
+  email:
+    provider: gmail                    # gmail, outlook
+    credentials_path: ./credentials/gmail_oauth.json
+    # token_path: ./credentials/gmail_token.json
+
+  # Calendar
+  calendar:
+    provider: google_calendar          # google_calendar
+    credentials_path: ./credentials/google_oauth.json
+
+# -- Agents ------------------------------------------------------------------
+# Which agents to run. Remove agents you don't need.
+agents:
+  - id: chief_of_staff
+    name: "Chief of Staff"
+    role: orchestrator
+    skills: [all]
+    can_delegate_to: [transaction, growth, analyst, content_creator, operations, developer]
+
+  - id: transaction
+    name: "Transaction Engine"
+    role: deal_executor
+    skills: [contracts, listing_coordinator, showing_feedback]
+    can_delegate_to: [analyst, content_creator]
+
+  - id: growth
+    name: "Growth Engine"
+    role: lead_conversion
+    skills: [lead_intake, buyer_workflow, seller_workflow, followup]
+    can_delegate_to: [analyst, content_creator]
+
+  - id: analyst
+    name: "Analyst"
+    role: research
+    skills: [cma]
+
+  - id: content_creator
+    name: "Content Creator"
+    role: marketing
+    skills: [listing_description, social_content, video_strategy]
+
+  - id: operations
+    name: "Operations"
+    role: back_office
+    skills: []
+
+  - id: developer
+    name: "Developer"
+    role: technical
+    skills: []
+
+# -- Intelligence Layer ------------------------------------------------------
+intelligence:
+  enabled: true
+  passes: [morning, midday, eod, weekly]
+  schedule:
+    morning: "07:30"                   # Local time
+    midday: "13:00"
+    eod: "16:45"
+    weekly: "fri:16:00"
+  scoring:
+    deadline_weight: 2.0
+    stagnation_weight: 1.5
+    overdue_task_weight: 2.0
+    communication_gap_weight: 1.0
+    missing_contacts_weight: 0.5
+  escalation_threshold: 8             # Score at which humans get notified
+
+# -- Database ----------------------------------------------------------------
+database:
+  path: ./data/turnkey.db
+  tracking_path: ./data/tracking.db
+
+# -- Paths -------------------------------------------------------------------
+skills_dir: ./skills
+workspace_dir: ./workspaces
+log_dir: ./logs

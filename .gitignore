@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Turnkey runtime
+turnkey.yaml
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+logs/
+credentials/
+sessions/
+workspaces/
+
+# Event bus
+events.jsonl
+events.jsonl.archive.*
+
+# Secrets
+.env
+*.key
+*.pem
+*_session.json
+*_token.json
