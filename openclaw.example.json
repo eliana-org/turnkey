@@ -1,0 +1,179 @@
+{
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openai/gpt-4o",
+        "fallbacks": ["google/gemini-3.1-pro-preview"]
+      },
+      "models": {
+        "openai/gpt-4o": { "alias": "gpt4o" },
+        "openai-codex/gpt-5.4": { "alias": "codex" },
+        "anthropic/claude-opus-4-6": { "alias": "opus" },
+        "anthropic/claude-sonnet-4-6": { "alias": "sonnet" },
+        "google/gemini-3.1-pro-preview": { "alias": "gemini" },
+        "openrouter/auto": { "alias": "auto" }
+      },
+      "workspace": "~/.openclaw/workspace",
+      "contextPruning": {
+        "mode": "cache-ttl",
+        "ttl": "30m",
+        "softTrimRatio": 0.5,
+        "hardClearRatio": 0.8,
+        "minPrunableToolChars": 500
+      },
+      "compaction": { "mode": "default" },
+      "timeoutSeconds": 600,
+      "heartbeat": { "every": "1h" },
+      "maxConcurrent": 4,
+      "subagents": { "maxConcurrent": 4 },
+      "sandbox": { "mode": "off" }
+    },
+    "list": [
+      {
+        "id": "eliana",
+        "default": true,
+        "name": "Chief of Staff",
+        "workspace": "~/.openclaw/workspace",
+        "model": "openai/gpt-4o",
+        "identity": {
+          "name": "Chief of Staff",
+          "emoji": "\ud83e\udd16"
+        },
+        "subagents": {
+          "allowAgents": ["analyst", "transaction", "growth", "content-creator", "operations", "developer"]
+        }
+      },
+      {
+        "id": "analyst",
+        "default": false,
+        "name": "Analyst",
+        "workspace": "~/.openclaw/workspaces/analyst",
+        "model": "openai/gpt-4o",
+        "identity": {
+          "name": "Analyst",
+          "emoji": "\ud83d\udd0d"
+        }
+      },
+      {
+        "id": "transaction",
+        "default": false,
+        "name": "Transaction Engine",
+        "workspace": "~/.openclaw/workspaces/transaction",
+        "model": "openai/gpt-4o",
+        "identity": {
+          "name": "Transaction Engine",
+          "emoji": "\ud83e\udd1d"
+        },
+        "subagents": {
+          "allowAgents": ["analyst", "content-creator"]
+        }
+      },
+      {
+        "id": "growth",
+        "default": false,
+        "name": "Growth Engine",
+        "workspace": "~/.openclaw/workspaces/growth",
+        "model": "openai/gpt-4o",
+        "identity": {
+          "name": "Growth Engine",
+          "emoji": "\ud83d\ude80"
+        },
+        "subagents": {
+          "allowAgents": ["analyst", "content-creator"]
+        }
+      },
+      {
+        "id": "content-creator",
+        "default": false,
+        "name": "Content Creator",
+        "workspace": "~/.openclaw/workspaces/content-creator",
+        "model": "openai/gpt-4o",
+        "identity": {
+          "name": "Content Creator",
+          "emoji": "\ud83d\udcf7"
+        }
+      },
+      {
+        "id": "operations",
+        "default": false,
+        "name": "Operations",
+        "workspace": "~/.openclaw/workspaces/operations",
+        "model": "openai/gpt-4o",
+        "identity": {
+          "name": "Operations",
+          "emoji": "\ud83c\udfe2"
+        }
+      },
+      {
+        "id": "developer",
+        "default": false,
+        "name": "Developer",
+        "workspace": "~/.openclaw/workspaces/developer",
+        "model": "openai/gpt-4o",
+        "identity": {
+          "name": "Developer",
+          "emoji": "\ud83d\udcbb"
+        }
+      }
+    ]
+  },
+  "auth": {
+    "profiles": {
+      "openai:default": {
+        "provider": "openai",
+        "type": "api-key",
+        "key": "YOUR_OPENAI_API_KEY"
+      },
+      "anthropic:default": {
+        "provider": "anthropic",
+        "type": "api-key",
+        "key": "YOUR_ANTHROPIC_API_KEY"
+      },
+      "google:default": {
+        "provider": "google",
+        "type": "api-key",
+        "key": "YOUR_GOOGLE_API_KEY"
+      },
+      "openrouter:default": {
+        "provider": "openrouter",
+        "type": "api-key",
+        "key": "YOUR_OPENROUTER_API_KEY"
+      }
+    }
+  },
+  "discord": {
+    "token": "YOUR_DISCORD_BOT_TOKEN",
+    "guildId": "YOUR_GUILD_ID",
+    "channels": {
+      "general": { "channelId": "YOUR_GENERAL_CHANNEL_ID", "agents": ["eliana"] },
+      "deals": { "channelId": "YOUR_DEALS_CHANNEL_ID", "agents": ["transaction"] },
+      "growth": { "channelId": "YOUR_GROWTH_CHANNEL_ID", "agents": ["growth"] },
+      "analyst": { "channelId": "YOUR_ANALYST_CHANNEL_ID", "agents": ["analyst"] },
+      "content": { "channelId": "YOUR_CONTENT_CHANNEL_ID", "agents": ["content-creator"] },
+      "operations": { "channelId": "YOUR_OPS_CHANNEL_ID", "agents": ["operations"] },
+      "developer": { "channelId": "YOUR_DEV_CHANNEL_ID", "agents": ["developer"] },
+      "alerts": { "channelId": "YOUR_ALERTS_CHANNEL_ID", "agents": ["eliana"] }
+    }
+  },
+  "plugins": {
+    "discord": { "enabled": true },
+    "openai": { "enabled": true },
+    "anthropic": { "enabled": false },
+    "google": { "enabled": false },
+    "openrouter": { "enabled": false }
+  },
+  "gateway": {
+    "mode": "local",
+    "auth": {
+      "enabled": true,
+      "token": "GENERATE_A_RANDOM_TOKEN_HERE"
+    }
+  },
+  "exec": {
+    "security": "full",
+    "ask": "on"
+  },
+  "cron": {
+    "enabled": true
+  }
+}
